@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { sendLoginEmail, supabase } from './supabase'
 import AdminEntry from './AdminEntry'
-import ScrollControls from './ScrollControls'
 import AdminActionDialog from './AdminActionDialog'
 import './AdminPanel.css'
 
@@ -21,8 +20,6 @@ function cellText(value) {
 }
 
 export default function AdminPanel({ logoutError }) {
-  const tabStrip = useRef(null)
-  const tableViewport = useRef(null)
   const [section, setSection] = useState('students')
   const [entryId, setEntryId] = useState(null)
   const [query, setQuery] = useState('')
@@ -126,16 +123,16 @@ export default function AdminPanel({ logoutError }) {
   const actions = ['students', 'coaches', 'contacts', 'pending'].includes(section)
   return <section className="admin-workspace" aria-label="Account administration">
     <aside className="admin-sidebar">
-      <div className="admin-sidebar-heading"><h1>Administration</h1>
-        <ScrollControls target={tabStrip} label="tabs" controlsId="directory-tabs" /></div>
-      <nav aria-label="Admin directory" id="directory-tabs" ref={tabStrip}>{Object.entries(sections).map(([key, item]) =>
+      <h1>Administration</h1>
+      <nav aria-label="Admin directory">{Object.entries(sections).map(([key, item]) =>
         <button key={key} aria-current={section === key ? 'page' : undefined} onClick={() => {
-          setEntryId(null); setSection(key); setQuery(''); setError(''); setNotice('')
+          if (!entryId || section !== key) setQuery('')
+          setEntryId(null); setSection(key); setError(''); setNotice('')
         }}>{item.label}{data && <span>{data[key].length}</span>}</button>
       )}</nav>
     </aside>
     <div className="admin-content">
-      <div className="admin-heading">{entryId ? <button className="entry-back" onClick={() => setEntryId(null)}><span aria-hidden="true">←</span> {label}</button> : <h2>{label}</h2>}</div>
+      {!entryId && <h2 className="admin-heading">{label}</h2>}
       {notice && <p className="feedback" role="status">{notice}</p>}
       {(error || logoutError) && <p className="error" role="alert">{error || logoutError}</p>}
       {loadError && <p className="error" role="alert">{loadError} <button className="quiet" onClick={reload}>Retry</button></p>}
@@ -149,8 +146,7 @@ export default function AdminPanel({ logoutError }) {
               {section === 'contacts' ? 'Send login email' : 'Add'}
             </button>
           </div></div>
-        {filtered.length ? <div key={section}>
-          <div className="table-scroll" ref={tableViewport} id="directory-columns" tabIndex={0} role="region" aria-label={label + ' table'}>
+        {filtered.length ? <div key={section} className="table-scroll" tabIndex={0} role="region" aria-label={label + ' table'}>
           <table><thead><tr>{columns.map(([key,title]) => <th key={key} scope="col">{title}</th>)}{actions && <th scope="col">Action</th>}</tr></thead>
           <tbody>{filtered.map(row => <tr key={row.id} className="entry-row" onClick={event => {
             if (!event.target.closest('button')) openEntry(section, row.id)
@@ -158,8 +154,6 @@ export default function AdminPanel({ logoutError }) {
             ? <button className="entry-name" onClick={() => openEntry(section, row.id)}>{cellText(row[key])}</button> : cellText(row[key])}</td>)}
             {actions && <td>{rowAction(row)}</td>}
           </tr>)}</tbody></table>
-          </div>
-          <ScrollControls target={tableViewport} label="columns" controlsId="directory-columns" />
         </div> : <p className="directory-empty">{query ? 'No matching records.' : section === 'contacts' ? 'Choose Send login email to find a recipient by name or email.' : 'No ' + label.toLowerCase() + ' yet.'}</p>}
       </div>}
     </div>
