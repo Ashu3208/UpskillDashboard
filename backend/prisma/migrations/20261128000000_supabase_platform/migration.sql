@@ -1,0 +1,2 @@
+-- Supabase provisions its Auth schema before Prisma adopts this database.
+-- This empty baseline records that starting point without changing platform objects.

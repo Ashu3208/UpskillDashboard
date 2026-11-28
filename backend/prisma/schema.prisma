@@ -1,0 +1,169 @@
+// Application tables in public. Custom SQL in Prisma migrations defines access policies,
+// check constraints, reporting views, and the references to auth.users.
+generator client {
+  provider            = "prisma-client-js"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "auth"]
+}
+
+/// Supabase owns this table. Only the identity key is used by Upskill.
+model AuthUser {
+  id      String   @id @db.Uuid
+  coach   Coach?
+  student Student?
+
+  @@map("users")
+  @@schema("auth")
+}
+
+model Center {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String
+  coaches            Coach[]
+  students           Student[]
+  pendingAssignments PendingAssignment[]
+
+  @@map("centers")
+  @@schema("public")
+}
+
+model Coach {
+  /// Supabase Auth identity. Deleting the identity removes the coach assignment.
+  userId   String   @id @map("user_id") @db.Uuid
+  user     AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  centerId String   @map("center_id") @db.Uuid
+  center   Center   @relation(fields: [centerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("coaches")
+  @@schema("public")
+}
+
+model Student {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  /// Optional Supabase login. The learner keeps their history if the login is removed.
+  userId      String?       @unique @map("user_id") @db.Uuid
+  user        AuthUser?     @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  centerId    String        @map("center_id") @db.Uuid
+  center      Center        @relation(fields: [centerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  goals       StudentGoal[]
+  enrollments Enrollment[]
+
+  pendingAssignment PendingAssignment?
+
+  @@index([centerId], map: "students_by_center")
+  @@map("students")
+  @@schema("public")
+}
+
+model Skill {
+  id      String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug    String        @unique
+  courses CourseSkill[]
+  goals   StudentGoal[]
+
+  @@map("skills")
+  @@schema("public")
+}
+
+model Course {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String
+  totalLessons  Int                  @map("total_lessons")
+  skills        CourseSkill[]
+  prerequisites CoursePrerequisite[] @relation("CourseRequirements")
+  requiredBy    CoursePrerequisite[] @relation("RequiredCourse")
+  enrollments   Enrollment[]
+
+  @@map("courses")
+  @@schema("public")
+}
+
+model CourseSkill {
+  courseId String @map("course_id") @db.Uuid
+  skillId  String @map("skill_id") @db.Uuid
+  course   Course @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  skill    Skill  @relation(fields: [skillId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([courseId, skillId])
+  @@map("course_skills")
+  @@schema("public")
+}
+
+model CoursePrerequisite {
+  courseId       String @map("course_id") @db.Uuid
+  prerequisiteId String @map("prerequisite_id") @db.Uuid
+  course         Course @relation("CourseRequirements", fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  prerequisite   Course @relation("RequiredCourse", fields: [prerequisiteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([courseId, prerequisiteId])
+  @@map("course_prerequisites")
+  @@schema("public")
+}
+
+model StudentGoal {
+  studentId String  @map("student_id") @db.Uuid
+  skillId   String  @map("skill_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([studentId, skillId])
+  @@map("student_goals")
+  @@schema("public")
+}
+
+model Enrollment {
+  studentId        String             @map("student_id") @db.Uuid
+  courseId         String             @map("course_id") @db.Uuid
+  enrolledAt       DateTime           @default(now()) @map("enrolled_at") @db.Timestamptz(6)
+  completedLessons Int                @default(0) @map("completed_lessons")
+  student          Student            @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  course           Course             @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  activity         LearningActivity[]
+
+  @@id([studentId, courseId])
+  @@index([courseId], map: "enrollments_by_course")
+  @@map("enrollments")
+  @@schema("public")
+}
+
+model LearningActivity {
+  studentId  String     @map("student_id") @db.Uuid
+  courseId   String     @map("course_id") @db.Uuid
+  occurredAt DateTime   @map("occurred_at") @db.Timestamptz(6)
+  enrollment Enrollment @relation(fields: [studentId, courseId], references: [studentId, courseId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([studentId, courseId, occurredAt])
+  @@index([studentId, occurredAt], map: "activity_by_student_time")
+  @@map("learning_activity")
+  @@schema("public")
+}
+
+/// Named recipients saved by administrators for repeat login email requests.
+model LoginContact {
+  id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name  String
+  email String @unique
+
+  @@map("login_contacts")
+  @@schema("public")
+}
+
+/// One future learner record or coaching center per normalized email.
+model PendingAssignment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String   @unique
+  studentId String?  @unique @map("student_id") @db.Uuid
+  centerId  String?  @map("center_id") @db.Uuid
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  center    Center?  @relation(fields: [centerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("pending_assignments")
+  @@schema("public")
+}

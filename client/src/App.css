@@ -1,0 +1,42 @@
+header {
+  height: 68px;
+  padding: 0 clamp(20px, 5vw, 72px);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e2e5e9;
+  background: white;
+}
+.brand { display: flex; align-items: center; gap: 9px; font-size: 24px; letter-spacing: -.055em; font-weight: 720; }
+.brand-mark { display: flex; align-items: flex-end; gap: 2px; padding-bottom: 2px; }
+.brand-mark i { width: 5px; height: 11px; border-radius: 2px 2px 0 0; background: currentColor; }
+.brand-mark i:nth-child(2) { height: 16px; }
+.brand-mark i:nth-child(3) { height: 21px; }
+main { display: grid; justify-items: center; padding: clamp(48px, 13vh, 136px) 16px 48px; }
+.panel {
+  width: min(100%, 400px);
+  padding: clamp(24px, 5vw, 36px);
+  background: white;
+  border: 1px solid #dfe3e8;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #121d3010;
+}
+h1 { margin: 0; font-size: 30px; line-height: 1.18; letter-spacing: -.045em; font-weight: 630; }
+form { margin-top: 28px; display: grid; gap: 18px; }
+label { display: grid; gap: 7px; font-weight: 560; font-size: 14px; }
+input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #b9c1ca; border-radius: 6px; font-size: 16px; color: inherit; background: white; }
+input::placeholder { color: #6a7583; font-weight: 400; }
+.primary { width: 100%; min-height: 44px; border: 0; border-radius: 6px; margin-top: 4px; background: #111c30; color: white; font-weight: 600; }
+.primary:hover:enabled { background: #293952; }
+.switch { margin-top: 24px; text-align: center; font-size: 14px; color: #535e6e; }
+.switch button { padding: 4px 2px; border: 0; background: none; color: #152033; font-weight: 620; text-decoration: underline dotted; text-underline-offset: 4px; }
+.switch button:hover { text-decoration-style: solid; }
+.detail, .error { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.detail { color: #535e6e; }
+.detail strong { color: #263345; font-weight: 600; }
+form p { margin: 0; }
+.error { color: #9a2932; }
+
+.account { width: min(100%, 480px); }
+.account select { width: 100%; height: 44px; padding: 0 10px; border-radius: 6px; border: 1px solid #b9c1ca; background: white; font: inherit; color: inherit; }
+.secondary { min-height: 44px; padding: 4px 0; background: none; border: none; text-decoration: underline; text-underline-offset: 3px; color: #35465c; font: inherit; }
+.account footer { margin-top: 16px; border-top: 1px solid #dfe3e8; }
