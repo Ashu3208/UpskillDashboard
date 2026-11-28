@@ -5,7 +5,7 @@ import RecipientPicker from './RecipientPicker'
 
 const titles = {
   students: 'Add student', coaches: 'Add coach', courses: 'Add course', skills: 'Add skill',
-  pending: 'Add account link', link: 'Link account', email: 'Send login email',
+  centers: 'Add center', pending: 'Add account link', link: 'Link account', email: 'Send login email',
 }
 
 function directoryRecipients(data) {
@@ -40,7 +40,10 @@ async function saveRecord(type, fields, center, role, student) {
   if (fields.has('name') && !name) throw new Error('Enter a name.')
   let result
   let message
-  if (type === 'skills') {
+  if (type === 'centers') {
+    result = await supabase.from('centers').insert({ name })
+    message = 'Added center ' + name + '.'
+  } else if (type === 'skills') {
     const slug = name.toLowerCase().replace(/\s+/g, '-')
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error('Use letters, numbers, spaces, or hyphens for the skill name.')
     result = await supabase.rpc('admin_add_skill', { p_slug: slug, p_courses: selectedIds(fields, 'course') })
@@ -74,7 +77,7 @@ export default function AdminActionDialog({ action, data, close, complete, reloa
   const [error, setError] = useState('')
   const needsCenter = ['students', 'coaches', 'pending'].includes(type)
   const needsEmail = needsCenter || type === 'link'
-  const needsName = needsCenter || type === 'skills'
+  const needsName = needsCenter || type === 'skills' || type === 'centers'
   const sending = type === 'email'
   const title = titles[type]
   const resend = recipient && data.contacts.some(c => c.email === recipient.email && c.login_requested)

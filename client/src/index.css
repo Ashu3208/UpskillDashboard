@@ -1,15 +1,61 @@
 @import '@fontsource-variable/figtree';
 
 :root {
+  /* Electra's report surfaces, action colors and indigo data series. */
+  --canvas: #fcfcfd;
+  --surface: #fff;
+  --subtle: #f9fafb;
+  --hover: #f2f4f7;
+  --ink: #101828;
+  --text: #344054;
+  --muted: #475467;
+  --line: #eaecf0;
+  --control-line: #d0d5dd;
+  --primary: #101828;
+  --primary-hover: #344054;
+  --accent: #3538cd;
+  --series: #6172f3;
+  --selected: #eef4ff;
+  --accent-line: #c7d7fe;
+  --warning: #b54708;
+  --warning-bg: #fffaeb;
+  --positive: #067647;
+  --positive-bg: #ecfdf3;
+  --error: #b42318;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%);
+  --popup-shadow: 0 12px 24px -4px rgb(92 101 122 / 16%);
+  --navbar-height: 64px;
   font-family: 'Figtree Variable', system-ui, sans-serif;
-  color: #152033;
-  background: #fafbfc;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
-:focus-visible { outline: 3px solid #447bb6; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); }
+progress {
+  display: block; appearance: none; width: 100%; height: 6px; border: 0;
+  border-radius: 8px; overflow: hidden; background: var(--line); color: var(--series);
+}
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--series); }
+progress::-moz-progress-bar { background: var(--series); }
+
+/* Keep the searchable goal, course and recipient controls consistent with native inputs. */
+:is(.goal-picker, .directory-select) :is(.goal-picker__control, .directory-select__control) {
+  border-color: var(--control-line); box-shadow: var(--shadow);
+}
+:is(.goal-picker, .directory-select) :is(.goal-picker__control--is-focused, .directory-select__control--is-focused) {
+  border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-line);
+}
+:is(.goal-picker, .directory-select) :is(.goal-picker__option--is-focused, .directory-select__option--is-focused) {
+  background: var(--selected); color: var(--ink);
+}
+:is(.goal-picker, .directory-select) :is(.goal-picker__option--is-selected, .directory-select__option--is-selected) {
+  background: var(--accent); color: var(--surface);
+}

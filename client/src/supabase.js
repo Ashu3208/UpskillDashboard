@@ -48,7 +48,7 @@ export const emailLinkResult = consumeEmailLink()
 let mailClient
 export async function sendLoginEmail(name, address) {
   const email = address.trim().toLowerCase()
-  const { error } = await supabase.from('login_contacts').upsert({ name: name || email, email }, { onConflict: 'email' })
+  const { error } = await supabase.from('login_contacts').upsert({ name: name || email, email }, { onConflict: 'email', ignoreDuplicates: true })
   if (error) throw error
 
   mailClient ??= createClient(url, key, {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { emailLinkResult, finishPasswordSetup, needsPassword, supabase } from './supabase'
 import Account from './Account'
+import Navbar from './Navbar'
 import PasswordSetup from './PasswordSetup'
 import PasswordResetRequest from './PasswordResetRequest'
 import './App.css'
@@ -114,9 +115,11 @@ export default function App() {
     return () => { active = false; subscription?.unsubscribe() }
   }, [])
 
+  if (!loading && !linkError && session && !setup) return <Account key={session.user.id} user={session.user} />
+
   return (
     <>
-      <header><div className="brand"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Upskill</div></header>
+      <Navbar />
       <main>
         {loading ? <p role="status" className="detail">Checking your session…</p>
           : linkError ? <section className="panel"><h1>Email link unavailable</h1><p role="alert" className="detail">{linkError}</p>
@@ -125,7 +128,7 @@ export default function App() {
             finishPasswordSetup(session.user.id)
             setSetup(false)
           }} />
-          : session ? <Account key={session.user.id} email={session.user.email} /> : <AuthForm />}
+          : <AuthForm />}
       </main>
     </>
   )

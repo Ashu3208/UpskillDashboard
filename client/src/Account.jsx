@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import Navbar from './Navbar'
 import { supabase } from './supabase'
 
 const AdminPanel = lazy(() => import('./AdminPanel'))
 
 const LearningDashboard = lazy(() => import('./LearningDashboard'))
 
-export default function Account({ email }) {
+export default function Account({ user }) {
+  const { email } = user
   const [access, setAccess] = useState(null)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
@@ -26,6 +28,9 @@ export default function Account({ email }) {
     try {
       const { error } = await supabase.auth.signOut({ scope: 'local' })
       if (error) throw error
+      if (window.location.hash.startsWith('#/')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      }
     } catch (err) {
       setError(err.message || 'Unable to log out.')
     } finally {
@@ -33,19 +38,20 @@ export default function Account({ email }) {
     }
   }
 
-  if (access?.role === 'admin') return (
+  let content
+  if (access?.role === 'admin') content = (
     <Suspense fallback={<p role="status">Loading administration…</p>}>
-      <AdminPanel email={email} logout={logout} loggingOut={loggingOut} logoutError={error} />
+      <AdminPanel logoutError={error} />
     </Suspense>
   )
 
-  if (access?.role === 'learner' || access?.role === 'coach') return (
+  else if (access?.role === 'learner' || access?.role === 'coach') content = (
     <Suspense fallback={<p role="status">Loading learning dashboard…</p>}>
-      <LearningDashboard access={access} logout={logout} loggingOut={loggingOut} logoutError={error} />
+      <LearningDashboard access={access} logoutError={error} />
     </Suspense>
   )
 
-  return <section className="panel account">
+  else content = <section className="panel account">
     {access?.role === 'pending' && <>
       <h1>Waiting for access</h1>
       <p className="detail">Ask your administrator to link <strong>{email}</strong> to a learner record or assign you to a center as a coach.</p>
@@ -56,4 +62,8 @@ export default function Account({ email }) {
       onClick={() => { setAccess(null); setError(''); setRevision(n => n + 1) }}>Check access</button>}
     <footer><button className="secondary" type="button" onClick={logout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button></footer>
   </section>
+  return <>
+    <Navbar access={access} user={user} logout={logout} loggingOut={loggingOut} />
+    <main>{content}</main>
+  </>
 }
