@@ -4,6 +4,8 @@ Upskill is an internal learning dashboard. A learner can see what they’ve earn
 
 [Live dashboard](https://upskill-dashboard-zeta.vercel.app/) · [Loom walkthrough](https://www.loom.com/share/0f58c120fc9940ee82498f9c70aaf956)
 
+[![Watch the 3-minute Upskill Dashboard walkthrough on Loom](.github/walkthrough.jpg)](https://www.loom.com/share/0f58c120fc9940ee82498f9c70aaf956)
+
 ## Account types
 
 | Account type | Purpose | What they can do |
