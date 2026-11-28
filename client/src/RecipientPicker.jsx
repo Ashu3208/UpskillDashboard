@@ -1,8 +1,8 @@
 import Select from 'react-select'
 
 export default function RecipientPicker({ options, selected, onSelect, disabled }) {
-  return <div className="recipient-field">
-    <Select aria-label="Recipient" classNamePrefix="recipient" options={options}
+  return <div className="directory-select recipient-field">
+    <Select aria-label="Recipient" classNamePrefix="directory-select" options={options}
       value={selected} isDisabled={disabled || !options.length} isClearable
       placeholder="Search by name or email…" noOptionsMessage={() => 'No matching recipients'}
       getOptionValue={row => row.email}
@@ -16,6 +16,6 @@ export default function RecipientPicker({ options, selected, onSelect, disabled 
         if (change.action === 'input-change' && text && selected) onSelect(null)
       }}
     />
-    {!options.length && <p className="detail">No recipients have an email address yet. Use Link account to assign an email first.</p>}
+    {!options.length && <p className="detail">No recipients have an email address yet. Assign an email in Students or Coaches first.</p>}
   </div>
 }

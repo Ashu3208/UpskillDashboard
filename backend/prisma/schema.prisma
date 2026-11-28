@@ -147,9 +147,10 @@ model LearningActivity {
 
 /// Named recipients saved by administrators for repeat login email requests.
 model LoginContact {
-  id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name  String
-  email String @unique
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  email          String  @unique
+  loginRequested Boolean @default(false) @map("login_requested")
 
   @@map("login_contacts")
   @@schema("public")

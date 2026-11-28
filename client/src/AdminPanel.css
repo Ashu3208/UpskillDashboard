@@ -44,10 +44,13 @@ main:has(.admin-workspace) { display: block; justify-items: stretch; padding: 0;
   .table-scroll th, .table-scroll td { padding: 10px 12px; }
 }
 
-.recipient-field { display: grid; gap: 7px; min-width: 0; }
-.recipient-field .recipient__control { min-height: 44px; border-color: #b9c1ca; border-radius: 6px; }
-.recipient-field .recipient__input-container input { height: auto; }
-.recipient-field .recipient__menu { position: static; margin: 4px 0 0; }
-.recipient-field .recipient__menu-list { max-height: 170px; }
+.directory-select { display: grid; gap: 7px; min-width: 0; }
+.directory-select .directory-select__control { min-height: 44px; border-color: #b9c1ca; border-radius: 6px; }
+.directory-select .directory-select__input-container input { height: auto; }
+.recipient-field .directory-select__menu { position: static; margin: 4px 0 0; }
+.directory-select .directory-select__menu-list { max-height: 170px; }
 .recipient-option { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .recipient-option span { font-size: 13px; }
+
+.directory-tools, .directory-actions { flex-wrap: wrap; }
+.admin-fields { display: grid; gap: 16px; min-width: 0; padding: 0; margin: 0; border: 0; }

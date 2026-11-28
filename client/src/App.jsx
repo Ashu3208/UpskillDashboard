@@ -1,23 +1,16 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { emailLinkResult, finishPasswordSetup, needsPassword, supabase } from './supabase'
 import Account from './Account'
+import PasswordSetup from './PasswordSetup'
+import PasswordResetRequest from './PasswordResetRequest'
 import './App.css'
-
-function getConfirmationError() {
-  const url = new URL(window.location.href)
-  const fragment = new URLSearchParams(url.hash.slice(1))
-  const error = url.searchParams.get('error') || fragment.get('error')
-  return error ? 'This confirmation link could not be used. Try signing in or request a new confirmation email.' : ''
-}
-
-const confirmationError = getConfirmationError()
 
 function AuthForm() {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(confirmationError)
+  const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const registering = mode === 'register'
   const confirming = mode === 'confirm'
@@ -65,6 +58,8 @@ function AuthForm() {
     }
   }
 
+  if (mode === 'reset') return <PasswordResetRequest email={email} setEmail={setEmail} back={() => changeMode('signin')} />
+
   const action = confirming ? 'Resend confirmation email' : registering ? 'Create account' : 'Sign in'
   return (
     <section className="panel" aria-labelledby="auth-title">
@@ -80,6 +75,8 @@ function AuthForm() {
             <input key={mode} type="password" name="password" autoComplete={registering ? 'new-password' : 'current-password'}
               required value={password} onChange={e => setPassword(e.target.value)} disabled={busy} />
           </label>
+          {!registering && <button className="forgot-password" type="button" disabled={busy}
+            onClick={() => changeMode('reset')}>Forgot password?</button>}
         </>}
         {error && <p role="alert" className="error">{error}</p>}
         {notice && <p role="status" className="detail">{notice}</p>}
@@ -97,15 +94,24 @@ function AuthForm() {
 
 export default function App() {
   const [session, setSession] = useState(null)
-  const [loading, setLoading] = useState(Boolean(supabase))
+  const [loading, setLoading] = useState(true)
+  const [linkError, setLinkError] = useState('')
+  const [setup, setSetup] = useState(false)
 
   useEffect(() => {
-    if (!supabase) return
-    const { data } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      setSession(currentSession)
-      setLoading(false)
+    let active = true
+    let subscription
+    emailLinkResult.then(error => {
+      if (!active) return
+      setLinkError(error)
+      if (!supabase) { setLoading(false); return }
+      subscription = supabase.auth.onAuthStateChange((_event, currentSession) => {
+        setSession(currentSession)
+        setSetup(Boolean(currentSession && needsPassword(currentSession.user.id)))
+        setLoading(false)
+      }).data.subscription
     })
-    return () => data.subscription.unsubscribe()
+    return () => { active = false; subscription?.unsubscribe() }
   }, [])
 
   return (
@@ -113,6 +119,12 @@ export default function App() {
       <header><div className="brand"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Upskill</div></header>
       <main>
         {loading ? <p role="status" className="detail">Checking your session…</p>
+          : linkError ? <section className="panel"><h1>Email link unavailable</h1><p role="alert" className="detail">{linkError}</p>
+            <button className="primary" onClick={() => setLinkError('')}>{session ? 'Continue with current account' : 'Back to sign in'}</button></section>
+          : session && setup ? <PasswordSetup key={session.user.id} email={session.user.email} onSaved={() => {
+            finishPasswordSetup(session.user.id)
+            setSetup(false)
+          }} />
           : session ? <Account key={session.user.id} email={session.user.email} /> : <AuthForm />}
       </main>
     </>

@@ -3,6 +3,8 @@ import { supabase } from './supabase'
 
 const AdminPanel = lazy(() => import('./AdminPanel'))
 
+const LearningDashboard = lazy(() => import('./LearningDashboard'))
+
 export default function Account({ email }) {
   const [access, setAccess] = useState(null)
   const [error, setError] = useState('')
@@ -37,14 +39,16 @@ export default function Account({ email }) {
     </Suspense>
   )
 
+  if (access?.role === 'learner' || access?.role === 'coach') return (
+    <Suspense fallback={<p role="status">Loading learning dashboard…</p>}>
+      <LearningDashboard access={access} logout={logout} loggingOut={loggingOut} logoutError={error} />
+    </Suspense>
+  )
+
   return <section className="panel account">
     {access?.role === 'pending' && <>
       <h1>Waiting for access</h1>
       <p className="detail">Ask your administrator to link <strong>{email}</strong> to a learner record or assign you to a center as a coach.</p>
-    </>}
-    {(access?.role === 'learner' || access?.role === 'coach') && <>
-      <h1>{access.role === 'learner' ? 'Learner account' : 'Coach account'}</h1>
-      <p className="detail">{access.name || email} · {access.center}</p>
     </>}
     {!access && !error && <p role="status">Checking account access…</p>}
     {error && <p role="alert" className="error">{error}</p>}

@@ -29,6 +29,7 @@ input::placeholder { color: #6a7583; font-weight: 400; }
 .primary:hover:enabled { background: #293952; }
 .switch { margin-top: 24px; text-align: center; font-size: 14px; color: #535e6e; }
 .switch button { padding: 4px 2px; border: 0; background: none; color: #152033; font-weight: 620; text-decoration: underline dotted; text-underline-offset: 4px; }
+.forgot-password { justify-self: end; margin-top: -10px; padding: 4px 0; border: 0; background: none; color: #35465c; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .switch button:hover { text-decoration-style: solid; }
 .detail, .error { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
 .detail { color: #535e6e; }
